@@ -20,6 +20,7 @@ struct GrammarToolbox: ParsableCommand {
             Bnf.self,
             Copy.self,
             Empty.self,
+            Factor.self,
             FF.self,
             Lrec.self,
             Sample.self,
