@@ -5,22 +5,13 @@ import StandardInput
 
 extension GrammarToolbox {
     
-    struct Factor: ParsableCommand {
+    struct Factor: ParsableCommand, GrammarCommand {
         
         @Argument(help: "Grammar file name.", transform: URL.init(fileURLWithPath:))
         var grammar: URL?
 
         mutating func run() throws {
-
-            let input: String =
-            if let grammarfile = grammar, FileManager.default.fileExists(atPath: grammarfile.path) {
-                try String(contentsOf: grammarfile)
-            } else {
-                // Automatically falls back to standard input
-                stdinput() ?? ""
-            }
-
-            let grammar = try Grammar(gen: input)
+            let grammar = try Grammar(gen: try loadGrammarFile())
             let leftFactoredProductions = grammar.leftFactoring()
             let leftFactoredGrammar = Grammar(productions: leftFactoredProductions, start: grammar.start, lexicalTokens: [:])
             

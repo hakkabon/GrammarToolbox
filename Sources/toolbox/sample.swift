@@ -5,7 +5,7 @@ import StandardInput
 
 extension GrammarToolbox {
     
-    struct Sample: ParsableCommand {
+    struct Sample: ParsableCommand, GrammarCommand {
         
         @Argument(help: "Grammar file name.", transform: URL.init(fileURLWithPath:))
         var grammar: URL?
@@ -17,16 +17,7 @@ extension GrammarToolbox {
         var max: Int = 5
         
         mutating func run() throws {
-
-            let input: String =
-            if let grammarfile = grammar, FileManager.default.fileExists(atPath: grammarfile.path) {
-                try String(contentsOf: grammarfile)
-            } else {
-                // Automatically falls back to standard input
-                stdinput() ?? ""
-            }
-
-            let grammar = try Grammar(gen: input)
+            let grammar = try Grammar(gen: try loadGrammarFile())
             print("> \(grammar.start)")
             print("\(grammar)")
             print("")

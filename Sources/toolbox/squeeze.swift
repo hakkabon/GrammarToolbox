@@ -5,22 +5,13 @@ import StandardInput
 
 extension GrammarToolbox {
     
-    struct Squeeze: ParsableCommand {
+    struct Squeeze: ParsableCommand, GrammarCommand {
         
         @Argument(help: "Grammar file name.", transform: URL.init(fileURLWithPath:))
         var grammar: URL?
 
         mutating func run() throws {
-
-            let input: String =
-            if let grammarfile = grammar, FileManager.default.fileExists(atPath: grammarfile.path) {
-                try String(contentsOf: grammarfile)
-            } else {
-                // Automatically falls back to standard input
-                stdinput() ?? ""
-            }
-
-            let grammar = try Grammar(gen: input)
+            let grammar = try Grammar(gen: try loadGrammarFile())
             
             print("> \(grammar.start)")
             print("")
@@ -34,8 +25,11 @@ extension GrammarToolbox {
             let undefined = grammar.undefinedNonterminals
             print("undefined non-terminals: \(undefined)")
             
-            let unused = Grammar.eliminateUnusedProductions(productions: grammar.productions, start: grammar.start)
-            print("unused productions: \(unused.reduce("", { $0 + $1.description + "\n" })) ")
+            // Highlight actual unreachable/unused rules:
+            let allProds = Set(grammar.productions)
+            let reachable = Set(Grammar.eliminateUnusedProductions(productions: grammar.productions, start: grammar.start))
+            let unused = allProds.subtracting(reachable)
+            print("unreachable productions: \(unused.map(\.description).joined(separator: "\n"))")
             
             let unitRules = Grammar.eliminateUnitRules(productions: grammar.productions)
             print("unit rules: \(unitRules.reduce("", { $0 + $1.description + "\n" })) ")

@@ -8,6 +8,20 @@
 
 import Foundation
 import ArgumentParser
+import StandardInput
+
+protocol GrammarCommand: ParsableCommand {
+    var grammar: URL? { get }
+}
+
+extension GrammarCommand {
+    public func loadGrammarFile() throws -> String {
+        if let file = grammar, FileManager.default.fileExists(atPath: file.path) {
+            return try String(contentsOf: file)
+        }
+        return stdinput() ?? ""
+    }
+}
 
 @main
 struct GrammarToolbox: ParsableCommand {
