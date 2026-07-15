@@ -26,7 +26,7 @@ extension GrammarToolbox {
         @Flag(name: .customLong("plain"), help: "Output only the final sentence string — no grammar header or tree structure. Useful for piping.")
         var plain: Bool = false
 
-        @Flag(name: .customLong("trace"), help: "Show the derivation trace during expansion.")
+        // Trace non-sense as a user option. It's more like a debug option.
         var trace: Bool = false
 
         mutating func run() throws {
@@ -57,46 +57,12 @@ extension GrammarToolbox {
                     // Each line in treeOutput is either a non-terminal node label or a terminal leaf.
                     // Terminals are always: "..." quoted strings, or ε — they never start with a letter
                     // that is not preceded by quote/epsilon. We collect leaves and join them.
-                    let sentence = extractSentence(from: treeOutput)
-                    print(sentence)
+                    print(treeOutput.leafs.map { "\($0)" }.joined(separator: " "))
                 } else {
-                    print(colorizeTree(treeOutput))
+                    print(treeOutput)
                     if count > 1 { print("") }
                 }
             }
         }
     }
-}
-
-// MARK: - Helpers
-
-/// Extracts the flat terminal string from a `GrammarFuzzer` tree output.
-///
-/// The tree is a multi-line string where:
-/// - Non-terminal lines look like: `E`, `┗╸T`, `  ┣╸Ex`
-/// - Terminal leaf lines look like: `┗╸"id"`, `  ┗╸"+"`, `    ┗╸ε`
-///
-/// Terminals always render as a quoted string (`"..."`) or the epsilon symbol (`ε`).
-/// We collect those tokens in order and join them with spaces.
-private func extractSentence(from treeOutput: String) -> String {
-    let treeChars: Set<Character> = ["┣", "╸", "┗", "┃", " "]
-    var tokens: [String] = []
-
-    for line in treeOutput.split(separator: "\n", omittingEmptySubsequences: false) {
-        let content = String(line).drop(while: { treeChars.contains($0) })
-        let trimmed = content.trimmingCharacters(in: .whitespaces)
-
-        // Terminals: quoted literals ("...") or epsilon
-        if (trimmed.hasPrefix("\"") && trimmed.hasSuffix("\"")) ||
-            trimmed == "ε" || trimmed == "epsilon" {
-            // Strip surrounding quotes from the token for plain text output
-            if trimmed.hasPrefix("\"") && trimmed.hasSuffix("\"") && trimmed.count >= 2 {
-                tokens.append(String(trimmed.dropFirst().dropLast()))
-            } else {
-                tokens.append(trimmed)
-            }
-        }
-    }
-
-    return tokens.joined(separator: " ")
 }

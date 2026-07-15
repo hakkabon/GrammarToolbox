@@ -81,32 +81,3 @@ func colorizeGrammar(_ text: String) -> String {
         .map { colorizeLine(String($0)) }
         .joined(separator: "\n")
 }
-
-/// Colorizes a derivation tree string (multi-line output from `GrammarFuzzer.fuzz()`).
-/// Tree lines look like: `E`, `┗╸T`, `  ┣╸"id"`, `    ┗╸ε`.
-func colorizeTree(_ text: String) -> String {
-    guard ANSIStyle.isColorEnabled else { return text }
-
-    let treeChars: Set<Character> = ["┣", "╸", "┗", "┃", " "]
-
-    return text.split(separator: "\n", omittingEmptySubsequences: false)
-        .map { rawLine -> String in
-            let line = String(rawLine)
-            let prefixEnd = line.firstIndex(where: { !treeChars.contains($0) }) ?? line.endIndex
-            let prefix  = String(line[..<prefixEnd])
-            let content = String(line[prefixEnd...]).trimmingCharacters(in: .whitespaces)
-
-            if content.hasPrefix("<") && content.hasSuffix(">") {
-                return prefix + styleNonTerminal(content)
-            }
-            if (content.hasPrefix("\"") && content.hasSuffix("\"")) || content == "ε" {
-                return prefix + styleTerminal(content)
-            }
-            // Bare non-terminal names at tree root level
-            if !content.isEmpty {
-                return prefix + styleNonTerminal(content)
-            }
-            return line
-        }
-        .joined(separator: "\n")
-}

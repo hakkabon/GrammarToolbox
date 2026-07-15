@@ -12,7 +12,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.6.2"),
         .package(url: "https://github.com/hakkabon/Grammar.git", branch: "main"),
-        .package(url: "https://github.com/hakkabon/TerminalColors.git", branch: "main"),
+        .package(url: "https://github.com/hakkabon/TerminalColors.git", from: "0.0.1"),
     ],
     targets: [
         .target(
